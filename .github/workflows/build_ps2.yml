@@ -7,18 +7,17 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
       - name: Descargar codigo
         uses: actions/checkout@v4
 
-      - name: Instalar PS2DEV rapido
+      - name: Instalar PS2DEV solo Linux
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download -R ps2dev/ps2dev -p "ps2dev-ubuntu-latest.tar.gz"
+          gh release download -R ps2dev/ps2dev --pattern "*ubuntu*.tar.gz"
           sudo mkdir -p /usr/local/ps2dev
-          sudo tar -xzf ps2dev-ubuntu-latest.tar.gz -C /usr/local/ps2dev --strip-components=1
+          sudo tar -xzf *ubuntu*.tar.gz -C /usr/local/ps2dev --strip-components=1
 
       - name: Compilar ELF de PS2
         env:
