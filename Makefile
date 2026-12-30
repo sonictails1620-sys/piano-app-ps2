@@ -1,5 +1,7 @@
 EE_BIN = PIANO_APP_PS2.ELF
 EE_OBJS = main.o audsrv_irx.o
+EE_INCS += -I$(PS2DEV)/gsKit/include
+EE_LDFLAGS += -L$(PS2DEV)/gsKit/lib
 EE_LIBS = -lgskit -ldmakit -laudsrv -lpad -lm -lpatches
 
 all: $(EE_BIN)
