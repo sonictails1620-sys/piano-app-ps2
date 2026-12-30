@@ -2,20 +2,31 @@ name: Compilar Piano App PS2
 
 on:
   push:
-    branches: [ main, master ]
-  workflow_dispatch:
+    branches: [ main ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: ps2dev/ps2dev:latest
+    timeout-minutes: 5
     steps:
       - name: Descargar codigo
         uses: actions/checkout@v4
 
-      - name: Compilar ELF de PS2
+      - name: Instalar PS2DEV rapido
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          gh release download -R ps2dev/ps2dev -p "ps2dev-ubuntu-latest.tar.gz"
+          sudo mkdir -p /usr/local/ps2dev
+          sudo tar -xzf ps2dev-ubuntu-latest.tar.gz -C /usr/local/ps2dev --strip-components=1
+
+      - name: Compilar ELF de PS2
+        env:
+          PS2DEV: /usr/local/ps2dev
+          PS2SDK: /usr/local/ps2dev/ps2sdk
+          GSKIT: /usr/local/ps2dev/gsKit
+        run: |
+          export PATH=$PATH:$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin
           make clean
           make
 
