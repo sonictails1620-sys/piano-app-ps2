@@ -1,0 +1,57 @@
+name: Build Super Mario All-Stars NES PS2 ISO
+
+on:
+  push:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    container:
+      image: ps2dev/ps2dev:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ISO builder
+        run: apk add --no-cache cdrkit python3
+
+      - name: Patch auto-boot ROM from CDFS
+        run: |
+          python3 - << 'PYEOF'
+          import glob, re
+
+          for path in glob.glob("src/**/*.c", recursive=True):
+              with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                  code = f.read()
+              if "main(" in code and ("Browser" in code or "FCEUI_LoadGame" in code):
+                  patched = re.sub(
+                      r'(int\s+main\s*\([^)]*\)\s*\{)',
+                      r'\1\n    static char *auto_argv[] = {"BOOT.ELF", "cdfs:/SMAS_NES.NES"};\n    if (argc < 2) { argc = 2; argv = auto_argv; }\n',
+                      code,
+                      count=1
+                  )
+                  if patched != code:
+                      with open(path, "w", encoding="utf-8") as f:
+                          f.write(patched)
+                      print("Patched:", path)
+          PYEOF
+
+      - name: Compile FCEUmm-PS2 ELF
+        run: make
+
+      - name: Package OPL-ready ISO
+        run: |
+          mkdir -p build_iso
+          cp *.ELF build_iso/BOOT.ELF
+          cp iso_files/SMAS_NES.NES build_iso/SMAS_NES.NES
+          cp iso_files/SYSTEM.CNF build_iso/SYSTEM.CNF
+          genisoimage -l -o SMAS_NES_PS2.iso build_iso/
+
+      - name: Upload PS2 ISO Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SMAS_NES_PS2_ISO
+          path: SMAS_NES_PS2.iso
