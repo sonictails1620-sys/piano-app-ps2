@@ -1,3 +1,6 @@
+#include <sbv_patches.h>
+#include <iopcontrol.h>
+#include <iopheap.h>
 #include <tamtypes.h>
 #include <kernel.h>
 #include <sifrpc.h>
@@ -112,6 +115,11 @@ void draw_piano_ui(GSGLOBAL *gsGlobal, int app_mode, int score, int lives, int t
 
 int main(int argc, char *argv[]) {
     SifInitRpc(0);
+	while (!SifIopReset("", 0)) {};
+	while (!SifIopSync()) {};
+	SifInitRpc(0);
+	sbv_patch_enable_lmb();
+	sbv_patch_disable_prefix_check();
     SifLoadModule("rom0:SIO2MAN", 0, NULL);
     SifLoadModule("rom0:PADMAN", 0, NULL);
     SifLoadModule("rom0:LIBSD", 0, NULL);
