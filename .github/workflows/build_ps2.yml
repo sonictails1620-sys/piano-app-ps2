@@ -1,22 +1,16 @@
 name: Compilar Piano App PS2
-
-on:
-  push:
-    branches: [ main ]
+on: [push]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: ps2dev/ps2dev:latest
     steps:
       - name: Descargar codigo
         uses: actions/checkout@v4
 
-      - name: Compilar ELF de PS2
+      - name: Compilar ELF de PS2 con Docker
         run: |
-          make clean
-          make
+          docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest sh -c "make clean && make"
 
       - name: Subir PIANO_APP_PS2.ELF
         uses: actions/upload-artifact@v4
