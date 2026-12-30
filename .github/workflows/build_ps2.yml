@@ -10,7 +10,7 @@ jobs:
 
       - name: Compilar ELF de PS2 con Docker
         run: |
-          docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest sh -c "make clean && make"
+          docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest sh -c "apk add --no-cache make && make clean && make"
 
       - name: Subir PIANO_APP_PS2.ELF
         uses: actions/upload-artifact@v4
