@@ -1,3 +1,7 @@
+extern unsigned char freesio2_irx[];
+extern unsigned int size_freesio2_irx;
+extern unsigned char freepad_irx[];
+extern unsigned int size_freepad_irx;
 #include <sbv_patches.h>
 #include <iopcontrol.h>
 #include <iopheap.h>
@@ -120,8 +124,8 @@ int main(int argc, char *argv[]) {
 	SifInitRpc(0);
 	sbv_patch_enable_lmb();
 	sbv_patch_disable_prefix_check();
-    SifLoadModule("rom0:SIO2MAN", 0, NULL);
-    SifLoadModule("rom0:PADMAN", 0, NULL);
+    SifExecModuleBuffer(freesio2_irx, size_freesio2_irx, 0, NULL, NULL);
+    SifExecModuleBuffer(freepad_irx, size_freepad_irx, 0, NULL, NULL);
     SifLoadModule("rom0:LIBSD", 0, NULL);
     SifExecModuleBuffer(audsrv_irx, size_audsrv_irx, 0, NULL, NULL);
 
@@ -134,6 +138,10 @@ int main(int argc, char *argv[]) {
     audsrv_set_volume(MAX_VOLUME);
 
     GSGLOBAL *gsGlobal = gsKit_init_global();
+	gsGlobal->PSM = GS_PSM_CT24;
+	gsGlobal->PSMZ = GS_PSMZ_16S;
+	gsGlobal->ZBuffEnable = GS_SETTING_OFF;
+	gsGlobal->DoubleBuffering = GS_SETTING_ON;
     gsGlobal->PrimAlphaEnable = GS_SETTING_ON;
     dmaKit_init(D_CTRL_RELE_OFF, D_CTRL_MFD_OFF, D_CTRL_STS_UNSPEC, D_CTRL_STD_OFF, D_CTRL_RCYC_8, 1 << DMA_CHANNEL_GIF);
     dmaKit_chan_init(DMA_CHANNEL_GIF);
@@ -216,7 +224,8 @@ int main(int argc, char *argv[]) {
             }
         }
 
-        draw_piano_ui(gsGlobal, app_mode, score, lives, target_note, song_idx);
+        gsKit_clear(gsGlobal, GS_SETREG_RGBAQ(0x10, 0x10, 0x20, 0x80, 0x00));
+		draw_piano_ui(gsGlobal, app_mode, score, lives, target_note, song_idx);
         gsKit_queue_exec(gsGlobal);
         gsKit_sync_flip(gsGlobal);
     }
